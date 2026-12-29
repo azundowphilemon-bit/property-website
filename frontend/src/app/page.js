@@ -156,7 +156,7 @@ export default function Home() {
               className={`${styles.regionTab} ${searchParams.region === '' ? styles.regionTabActive : ''}`}
               onClick={() => handleRegionSelect('')}
             >
-              All Regions ({cities.length || 24} Towns)
+              All Regions ({cities.length || 26} Towns)
             </button>
             <button
               type="button"

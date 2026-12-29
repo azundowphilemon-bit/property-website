@@ -27,6 +27,8 @@ NORTHERN_CITIES = [
     {"name": "Nalerigu", "region": "North East"},
     {"name": "Gambaga", "region": "North East"},
     {"name": "Walewale", "region": "North East"},
+    {"name": "Wulugu", "region": "North East"},
+    {"name": "Kpasenkpe", "region": "North East"},
     {"name": "Chereponi", "region": "North East"},
     {"name": "Bunkpurugu", "region": "North East"},
     {"name": "Langbinsi", "region": "North East"},
