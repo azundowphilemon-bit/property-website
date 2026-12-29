@@ -474,8 +474,8 @@ def get_properties(
     from sqlalchemy import or_
     query = (
         db.query(models.Property)
-        .outerjoin(models.User)
-        .join(models.City)
+        .outerjoin(models.User, models.Property.user_id == models.User.id)
+        .join(models.City, models.Property.city_id == models.City.id)
         .filter(
             or_(models.User.is_active == 1, models.Property.is_demo == 1),
             models.City.region.in_(ALLOWED_REGIONS),
@@ -861,9 +861,9 @@ def chatbot(data: dict, db: Session = Depends(get_db)):
         target_region = "Upper East" if "upper east" in user_msg else "North East"
         props = (
             db.query(models.Property)
-            .join(models.User)
-            .join(models.City)
-            .filter(models.City.region == target_region, models.User.is_active == 1)
+            .outerjoin(models.User, models.Property.user_id == models.User.id)
+            .join(models.City, models.Property.city_id == models.City.id)
+            .filter(models.City.region == target_region)
             .options(joinedload(models.Property.images))
             .limit(5)
             .all()
@@ -878,9 +878,9 @@ def chatbot(data: dict, db: Session = Depends(get_db)):
         # Generic price check - show cheapest in allowed regions
         cheapest_props = (
             db.query(models.Property)
-            .join(models.User)
-            .join(models.City)
-            .filter(models.User.is_active == 1, models.City.region.in_(ALLOWED_REGIONS))
+            .outerjoin(models.User, models.Property.user_id == models.User.id)
+            .join(models.City, models.Property.city_id == models.City.id)
+            .filter(models.City.region.in_(ALLOWED_REGIONS))
             .options(joinedload(models.Property.images))
             .order_by(models.Property.price.asc())
             .limit(5)
@@ -896,9 +896,9 @@ def chatbot(data: dict, db: Session = Depends(get_db)):
     elif "rent" in user_msg:
         props = (
             db.query(models.Property)
-            .join(models.User)
-            .join(models.City)
-            .filter(models.Property.type == "Rent", models.User.is_active == 1, models.City.region.in_(ALLOWED_REGIONS))
+            .outerjoin(models.User, models.Property.user_id == models.User.id)
+            .join(models.City, models.Property.city_id == models.City.id)
+            .filter(models.Property.type == "Rent", models.City.region.in_(ALLOWED_REGIONS))
             .options(joinedload(models.Property.images))
             .limit(5)
             .all()
@@ -913,9 +913,9 @@ def chatbot(data: dict, db: Session = Depends(get_db)):
     elif "buy" in user_msg or "sale" in user_msg:
         props = (
             db.query(models.Property)
-            .join(models.User)
-            .join(models.City)
-            .filter(models.Property.type == "Buy", models.User.is_active == 1, models.City.region.in_(ALLOWED_REGIONS))
+            .outerjoin(models.User, models.Property.user_id == models.User.id)
+            .join(models.City, models.Property.city_id == models.City.id)
+            .filter(models.Property.type == "Buy", models.City.region.in_(ALLOWED_REGIONS))
             .options(joinedload(models.Property.images))
             .limit(5)
             .all()
@@ -931,9 +931,9 @@ def chatbot(data: dict, db: Session = Depends(get_db)):
         # Default Welcome / Help - list latest 3 properties as suggestions
         props = (
             db.query(models.Property)
-            .join(models.User)
-            .join(models.City)
-            .filter(models.User.is_active == 1, models.City.region.in_(ALLOWED_REGIONS))
+            .outerjoin(models.User, models.Property.user_id == models.User.id)
+            .join(models.City, models.Property.city_id == models.City.id)
+            .filter(models.City.region.in_(ALLOWED_REGIONS))
             .options(joinedload(models.Property.images))
             .order_by(models.Property.id.desc())
             .limit(3)
