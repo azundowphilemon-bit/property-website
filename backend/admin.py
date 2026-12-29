@@ -83,7 +83,7 @@ def admin_delete_user(user_id: int, db: Session = Depends(get_db), current_user:
     # Re-calculate UPLOAD_DIR here since it's a separate module, or import from main if possible. 
     # Safest is to use relative path logic again to be sure.
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-    UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
+    UPLOAD_DIR = os.getenv("UPLOAD_DIR") or os.path.join(BASE_DIR, "uploads")
     
     properties = db.query(models.Property).filter(models.Property.user_id == user.id).all()
     for prop in properties:
@@ -170,7 +170,11 @@ def create_new_admin(admin_data: dict, db: Session = Depends(get_db), current_us
         expires_delta=auth.timedelta(hours=48) # 48 hour invite validity
     )
     
-    invite_link = f"http://localhost:5173/?mode=reset&token={invite_token}"
+    import os
+    frontend_origin_env = os.getenv("FRONTEND_ORIGIN", "")
+    first_origin = frontend_origin_env.split(",")[0].strip() if frontend_origin_env else ""
+    frontend_url = (os.getenv("FRONTEND_URL") or first_origin or "http://localhost:3000").rstrip("/")
+    invite_link = f"{frontend_url}/?mode=reset&token={invite_token}"
     
     # Send Invite Email
     email_success = automation_utils.send_email(
@@ -249,7 +253,7 @@ def admin_delete_property(property_id: int, db: Session = Depends(get_db), curre
     import os
     from sqlalchemy.orm import joinedload
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-    UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
+    UPLOAD_DIR = os.getenv("UPLOAD_DIR") or os.path.join(BASE_DIR, "uploads")
 
     prop = db.query(models.Property).options(joinedload(models.Property.images)).filter(models.Property.id == property_id).first()
     if not prop:

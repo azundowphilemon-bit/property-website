@@ -4,9 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import styles from './admin.module.css';
-
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8007';
-console.log("API URL:", API);
+import { API_URL as API } from '@/lib/api';
 
 export default function AdminDashboard() {
   const router = useRouter();

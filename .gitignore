@@ -19,10 +19,17 @@ __pycache__/
 /backend/*.db
 *.db
 
-# env files
+# env files (keep *.example tracked)
 .env*
 /backend/.env*
 /frontend/.env*
+!.env.example
+!/backend/.env.example
+!/frontend/.env.example
+
+# Vercel
+.vercel/
+/frontend/.vercel/
 
 # IDEs
 .vscode/

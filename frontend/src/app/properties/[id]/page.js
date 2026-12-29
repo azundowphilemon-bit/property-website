@@ -5,8 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import ContactModal from '@/components/ContactModal';
 import styles from './page.module.css';
-
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8007';
+import { API_URL as API, getAssetUrl } from '@/lib/api';
 
 export default function PropertyDetails() {
   const { id } = useParams();
@@ -106,7 +105,7 @@ export default function PropertyDetails() {
           )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={images[currentImgIndex].image_url.startsWith('http') ? images[currentImgIndex].image_url : `${API}${images[currentImgIndex].image_url}`}
+            src={getAssetUrl(images[currentImgIndex].image_url, 'https://picsum.photos/1200/600')}
             alt={property.title}
             className={styles.mainImage}
             onError={(e) => { e.target.onerror = null; e.target.src = 'https://picsum.photos/1200/600'; }}

@@ -3,8 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import styles from './Chatbot.module.css';
-
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8007';
+import { API_URL as API } from '@/lib/api';
 
 export default function Chatbot() {
   const [showChat, setShowChat] = useState(false);

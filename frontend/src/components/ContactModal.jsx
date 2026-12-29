@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import styles from './ContactModal.module.css';
-
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8007';
+import { API_URL as API } from '@/lib/api';
 
 export default function ContactModal({ isOpen, onClose, defaultMessage, propertyId }) {
   const [loading, setLoading] = useState(false);

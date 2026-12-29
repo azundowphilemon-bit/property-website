@@ -6,8 +6,7 @@ import PropertyCard from '@/components/PropertyCard';
 import ContactModal from '@/components/ContactModal';
 import ComparisonDrawer from '@/components/ComparisonDrawer';
 import styles from './page.module.css';
-
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8007';
+import { API_URL as API } from '@/lib/api';
 
 export default function Home() {
   const [properties, setProperties] = useState([]);

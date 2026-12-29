@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './ComparisonDrawer.module.css';
-
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8007';
+import { getAssetUrl } from '@/lib/api';
 
 export default function ComparisonDrawer({ cities }) {
   const [compareList, setCompareList] = useState([]);
@@ -47,7 +46,7 @@ export default function ComparisonDrawer({ cities }) {
               const mainImg = p.images && p.images.length > 0 
                 ? p.images[0].image_url 
                 : 'https://picsum.photos/600/400';
-              const imgUrl = mainImg.startsWith('http') ? mainImg : `${API}${mainImg}`;
+              const imgUrl = getAssetUrl(mainImg);
 
               return (
                 <div key={p.id} className={styles.thumbnailWrapper}>
@@ -83,7 +82,7 @@ export default function ComparisonDrawer({ cities }) {
                     const mainImg = p.images && p.images.length > 0 
                       ? p.images[0].image_url 
                       : 'https://picsum.photos/600/400';
-                    const imgUrl = mainImg.startsWith('http') ? mainImg : `${API}${mainImg}`;
+                    const imgUrl = getAssetUrl(mainImg);
 
                     return (
                       <td key={p.id} className={styles.tdValue}>

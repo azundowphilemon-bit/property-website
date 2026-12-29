@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './PropertyCard.module.css';
-
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8007';
+import { getAssetUrl } from '@/lib/api';
 
 export default function PropertyCard({ property, cities, currentUser, onDelete, onInterest, guestMode, browseMode }) {
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
@@ -113,7 +112,7 @@ export default function PropertyCard({ property, cities, currentUser, onDelete, 
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={images[currentImgIndex].image_url.startsWith('http') ? images[currentImgIndex].image_url : `${API}${images[currentImgIndex].image_url}`}
+          src={getAssetUrl(images[currentImgIndex].image_url)}
           alt={property.title}
           className={styles.image}
           onError={(e) => { e.target.onerror = null; e.target.src = 'https://picsum.photos/600/400'; }}

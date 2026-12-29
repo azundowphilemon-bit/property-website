@@ -1,0 +1,42 @@
+# Full-stack Docker Compose for Hostinger VPS (works with CLI or Hostinger Docker Manager)
+# Before running: copy backend/.env.example to backend/.env and fill in your production secrets.
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: falibari-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/db/properties.db}
+      - UPLOAD_DIR=/app/data/uploads
+      - PORT=8007
+    ports:
+      - "8007:8007"
+    volumes:
+      # Persists both SQLite database and uploaded property images across restarts/rebuilds
+      - falibari_data:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Leave empty ("") when using Nginx on one domain (recommended on Hostinger VPS),
+        # or set NEXT_PUBLIC_API_URL=https://api.yourdomain.com
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+    container_name: falibari-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    ports:
+      - "3000:3000"
+
+volumes:
+  falibari_data:

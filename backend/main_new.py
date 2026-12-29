@@ -18,59 +18,64 @@ import pdf_utils
 import sqlite3
 import os
 
-# --- SCHEMA RESET FOR NEW WORKFLOW ---
-reset_flag_path = os.path.join(os.path.dirname(__file__), "db_reset_done_v5.txt")
-if not os.path.exists(reset_flag_path):
-    try:
-        db_path = os.path.join(os.path.dirname(__file__), "properties.db")
-        with sqlite3.connect(db_path) as conn:
-            conn.execute("DROP TABLE IF EXISTS inquiries")
-            conn.execute("DROP TABLE IF EXISTS messages")
-            conn.execute("DROP TABLE IF EXISTS disputes")
-            conn.execute("DROP TABLE IF EXISTS dispute_evidence")
-            conn.execute("DROP TABLE IF EXISTS report_download_logs")
-            conn.commit()
-        with open(reset_flag_path, "w") as f:
-            f.write("done")
-        print("Database schema reset for inquiries.")
-    except Exception as e:
-        print(f"Error resetting schema: {e}")
+# --- SCHEMA RESET FOR NEW WORKFLOW (SQLite only) ---
+is_sqlite = database.SQLALCHEMY_DATABASE_URL.startswith("sqlite")
+sqlite_db_path = database.engine.url.database if is_sqlite else None
+if is_sqlite and sqlite_db_path and sqlite_db_path != ":memory:":
+    db_dir = os.path.dirname(os.path.abspath(sqlite_db_path))
+    if db_dir and not os.path.exists(db_dir):
+        os.makedirs(db_dir, exist_ok=True)
+    reset_flag_path = os.path.join(db_dir, "db_reset_done_v5.txt")
+    if not os.path.exists(reset_flag_path):
+        try:
+            with sqlite3.connect(sqlite_db_path) as conn:
+                conn.execute("DROP TABLE IF EXISTS inquiries")
+                conn.execute("DROP TABLE IF EXISTS messages")
+                conn.execute("DROP TABLE IF EXISTS disputes")
+                conn.execute("DROP TABLE IF EXISTS dispute_evidence")
+                conn.execute("DROP TABLE IF EXISTS report_download_logs")
+                conn.commit()
+            with open(reset_flag_path, "w") as f:
+                f.write("done")
+            print("Database schema reset for inquiries.")
+        except Exception as e:
+            print(f"Error resetting schema: {e}")
 
 models.Base.metadata.create_all(bind=engine)
 
-# --- DATABASE SCHEMA MIGRATION (OPTION A) ---
-try:
-    db_path = os.path.join(os.path.dirname(__file__), "properties.db")
-    with sqlite3.connect(db_path) as conn:
-        cursor = conn.cursor()
-        cursor.execute("PRAGMA table_info(inquiries)")
-        columns = [row[1] for row in cursor.fetchall()]
-        if columns and "previous_status" not in columns:
-            conn.execute("ALTER TABLE inquiries ADD COLUMN previous_status TEXT")
-            conn.commit()
-            print("Database Migration: Added previous_status column to inquiries table.")
-        
-        cursor.execute("PRAGMA table_info(agents)")
-        agent_columns = [row[1] for row in cursor.fetchall()]
-        if agent_columns and "email" not in agent_columns:
-            conn.execute("ALTER TABLE agents ADD COLUMN email TEXT")
-            conn.commit()
-            print("Database Migration: Added email column to agents table.")
-        
-        cursor.execute("PRAGMA table_info(properties)")
-        prop_columns = [row[1] for row in cursor.fetchall()]
-        if prop_columns and "is_demo" not in prop_columns:
-            conn.execute("ALTER TABLE properties ADD COLUMN is_demo INTEGER DEFAULT 0")
-            conn.execute("UPDATE properties SET is_demo = 1")
-            conn.commit()
-            print("Database Migration: Added is_demo column and marked existing properties as samples.")
-        
-        if prop_columns and "area" not in prop_columns:
-            conn.execute("ALTER TABLE properties ADD COLUMN area TEXT")
-            conn.commit()
-            print("Database Migration: Added area column to properties table.")
-except Exception as e:
-    print(f"Error during schema migration: {e}")
+# --- DATABASE SCHEMA MIGRATION (SQLite only) ---
+if is_sqlite and sqlite_db_path and sqlite_db_path != ":memory:":
+    try:
+        with sqlite3.connect(sqlite_db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("PRAGMA table_info(inquiries)")
+            columns = [row[1] for row in cursor.fetchall()]
+            if columns and "previous_status" not in columns:
+                conn.execute("ALTER TABLE inquiries ADD COLUMN previous_status TEXT")
+                conn.commit()
+                print("Database Migration: Added previous_status column to inquiries table.")
+            
+            cursor.execute("PRAGMA table_info(agents)")
+            agent_columns = [row[1] for row in cursor.fetchall()]
+            if agent_columns and "email" not in agent_columns:
+                conn.execute("ALTER TABLE agents ADD COLUMN email TEXT")
+                conn.commit()
+                print("Database Migration: Added email column to agents table.")
+            
+            cursor.execute("PRAGMA table_info(properties)")
+            prop_columns = [row[1] for row in cursor.fetchall()]
+            if prop_columns and "is_demo" not in prop_columns:
+                conn.execute("ALTER TABLE properties ADD COLUMN is_demo INTEGER DEFAULT 0")
+                conn.execute("UPDATE properties SET is_demo = 1")
+                conn.commit()
+                print("Database Migration: Added is_demo column and marked existing properties as samples.")
+            
+            if prop_columns and "area" not in prop_columns:
+                conn.execute("ALTER TABLE properties ADD COLUMN area TEXT")
+                conn.commit()
+                print("Database Migration: Added area column to properties table.")
+    except Exception as e:
+        print(f"Error during schema migration: {e}")
 
 # --- AUTO-SEED DATABASE IF EMPTY (CRITICAL FOR RENDER FREE TIER) ---
 try:
@@ -102,7 +107,11 @@ app = FastAPI(title="Falibari Real Estate Property API")
 # Simple Test Endpoint to verify file is loading
 @app.get("/")
 def read_root():
-    return {"message": "I AM THE CORRECT SCRIPT - IF YOU SEE THIS, THE ADMIN ROUTES SHOULD WORK"}
+    return {"message": "Falibari Real Estate API is running", "status": "ok"}
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
 
 @app.get("/api/admin-check")
 def admin_check():
@@ -133,25 +142,39 @@ origins = [
     "http://localhost:5174",
     "http://127.0.0.1:5174"
 ]
-frontend_origin = os.getenv("FRONTEND_ORIGIN")
+frontend_origin = os.getenv("FRONTEND_ORIGIN", "")
+parsed_env_origins = []
 if frontend_origin:
     for o in frontend_origin.split(","):
-        o_clean = o.strip()
-        if o_clean and o_clean not in origins:
-            origins.append(o_clean)
+        o_clean = o.strip().rstrip("/")
+        if o_clean:
+            parsed_env_origins.append(o_clean)
+            if o_clean not in origins:
+                origins.append(o_clean)
+
+# Primary frontend URL used in emails (welcome, password reset, admin invites)
+FRONTEND_URL = (
+    os.getenv("FRONTEND_URL")
+    or (parsed_env_origins[0] if parsed_env_origins else "http://localhost:3000")
+).rstrip("/")
+
+# Optional regex for Vercel preview URLs or dynamic subdomains
+frontend_origin_regex = os.getenv("FRONTEND_ORIGIN_REGEX")
+if not frontend_origin_regex and os.getenv("ALLOW_VERCEL_PREVIEWS", "").lower() == "true":
+    frontend_origin_regex = r"^https://.*\.vercel\.app$"
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
+    allow_origin_regex=frontend_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Ensure uploads directory exists
-# Ensure uploads directory exists - Use absolute path relative to this script
+# Ensure uploads directory exists (configurable via UPLOAD_DIR for Docker/Hostinger volumes)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
+UPLOAD_DIR = os.getenv("UPLOAD_DIR") or os.path.join(BASE_DIR, "uploads")
 
 if not os.path.exists(UPLOAD_DIR):
     os.makedirs(UPLOAD_DIR)
@@ -224,7 +247,7 @@ def register(user_data: dict, db: Session = Depends(get_db)):
             <p style="color: #A0AABF; line-height: 1.6; font-size: 16px;">Thank you for registering on Falibari Real Estate. Your premium account has been successfully created.</p>
             <p style="color: #A0AABF; line-height: 1.6; font-size: 16px;">You can now securely browse exclusive properties, or upload your own listings to our network across Ghana.</p>
             <div style="text-align: center; margin: 40px 0;">
-                <a href="http://localhost:3000/login" style="background: linear-gradient(135deg, #D4AF37, #B68D25); color: #080B12; padding: 14px 32px; text-decoration: none; border-radius: 30px; font-weight: bold; font-size: 16px; display: inline-block;">Access Your Dashboard</a>
+                <a href="{FRONTEND_URL}/login" style="background: linear-gradient(135deg, #D4AF37, #B68D25); color: #080B12; padding: 14px 32px; text-decoration: none; border-radius: 30px; font-weight: bold; font-size: 16px; display: inline-block;">Access Your Dashboard</a>
             </div>
         </div>
         <div style="background-color: #080B12; padding: 24px; text-align: center; border-top: 1px solid #1E2330;">
@@ -317,7 +340,7 @@ def forgot_password(data: dict, db: Session = Depends(get_db)):
     )
     
     # In a real app, you'd send this via email.
-    reset_link = f"http://127.0.0.1:5174/reset-password?token={reset_token}"
+    reset_link = f"{FRONTEND_URL}/reset-password?token={reset_token}"
     
     # Premium Password Reset HTML Template
     reset_html = f"""

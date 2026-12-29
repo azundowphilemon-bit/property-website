@@ -18,6 +18,8 @@ services:
         value: https://script.google.com/macros/s/AKfycbx4_3J7G88bScM3HLTGrk0TigIpGreK0A1Fhk_5KZ3qFoc6yhIViej9F14Gm6OrNHZgRA/exec
       - key: FRONTEND_ORIGIN
         value: http://localhost:3000
+      - key: ALLOW_VERCEL_PREVIEWS
+        value: "true"
 
   # Frontend Next.js Web Service
   - type: web
