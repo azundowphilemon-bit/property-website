@@ -471,12 +471,13 @@ def get_properties(
     max_price: Optional[float] = None,
     db: Session = Depends(get_db)
 ):
+    from sqlalchemy import or_
     query = (
         db.query(models.Property)
-        .join(models.User)
+        .outerjoin(models.User)
         .join(models.City)
         .filter(
-            models.User.is_active == 1,
+            or_(models.User.is_active == 1, models.Property.is_demo == 1),
             models.City.region.in_(ALLOWED_REGIONS),
         )
         .options(joinedload(models.Property.images))

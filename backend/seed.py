@@ -37,6 +37,7 @@ NORTHERN_CITIES = [
     {"name": "Gbintiri", "region": "North East"},
 ]
 
+# 3 sample properties using the 3 saved property images in backend/static/
 SAMPLE_PROPERTIES = [
     {
         "title": "Executive 4-Bedroom Villa",
@@ -52,49 +53,76 @@ SAMPLE_PROPERTIES = [
         "image": "/static/accra_villa.jpg",
     },
     {
-        "title": "Modern 3-Bedroom Duplex",
+        "title": "Modern 3-Bedroom Executive Duplex",
         "city_name": "Navrongo",
         "area": "Vea Road / Town Center",
-        "description": "Well-finished 3-bedroom residence close to CKT-UTAS and Navrongo town center. Features modern kitchen fittings, shaded veranda, and ample parking.",
+        "description": "Well-finished 3-bedroom duplex close to CKT-UTAS and Navrongo town center. Features warm modern facade lighting, spacious balcony, and secure garage.",
         "price": 680000.0,
         "type": "Buy",
         "bedrooms": 3,
         "bathrooms": 3,
         "area_sqft": 2400,
         "category": "House",
-        "image": "/static/kumasi_villa.jpg",
-    },
-    {
-        "title": "Contemporary Family Residence",
-        "city_name": "Walewale",
-        "area": "Bolga-Tamale Highway",
-        "description": "Spacious 5-bedroom family home in Walewale with easy highway access, solar-ready wiring, guest quarters, and secure fenced courtyard.",
-        "price": 850000.0,
-        "type": "Buy",
-        "bedrooms": 5,
-        "bathrooms": 4,
-        "area_sqft": 3600,
-        "category": "House",
         "image": "/static/tamale_mansion.jpg",
     },
     {
-        "title": "Spacious 3-Bedroom Townhouse",
-        "city_name": "Nalerigu",
-        "area": "Baptist Medical Area",
-        "description": "Comfortable 3-bedroom rental townhouse in Nalerigu near key amenities. Includes built-in wardrobes, security gate, and peaceful neighborhood.",
-        "price": 2200.0,
+        "title": "Contemporary 3-Bedroom Residence",
+        "city_name": "Walewale",
+        "area": "Bolga-Tamale Highway",
+        "description": "Comfortable 3-bedroom residence in Walewale with easy highway access, open glass balconies, two-car parking bay, and peaceful neighborhood.",
+        "price": 2500.0,
         "type": "Rent",
         "bedrooms": 3,
-        "bathrooms": 2,
-        "area_sqft": 1800,
+        "bathrooms": 3,
+        "area_sqft": 2100,
         "category": "House",
         "image": "/static/wa_townhouse.jpg",
     },
 ]
 
 
+def _get_or_create_active_owner(db):
+    """Return an active Admin/User to own sample demo listings."""
+    owner = (
+        db.query(models.User)
+        .filter(models.User.role == "Admin", models.User.is_active == 1)
+        .first()
+        or db.query(models.User)
+        .filter(models.User.is_active == 1)
+        .first()
+    )
+    if owner:
+        return owner
+
+    # If an admin exists but is inactive, reactivate them
+    any_admin = db.query(models.User).filter(models.User.role == "Admin").first()
+    if any_admin:
+        any_admin.is_active = 1
+        db.commit()
+        db.refresh(any_admin)
+        return any_admin
+
+    # Fallback: create default admin safely
+    try:
+        hashed_pw = auth.get_password_hash("password123")
+    except Exception:
+        hashed_pw = "disabled_placeholder_hash"
+    new_admin = models.User(
+        email="azundowphilemon@gmail.com",
+        hashed_password=hashed_pw,
+        full_name="Philemon Admin",
+        role="Admin",
+        mobile="0240000000",
+        is_active=1,
+    )
+    db.add(new_admin)
+    db.commit()
+    db.refresh(new_admin)
+    return new_admin
+
+
 def sync_allowed_regions(db=None):
-    """Ensure DB contains ONLY Upper East & North East cities and sample properties."""
+    """Ensure DB contains ONLY Upper East & North East cities and the 3 sample properties."""
     own_session = db is None
     if own_session:
         db = database.SessionLocal()
@@ -117,13 +145,11 @@ def sync_allowed_regions(db=None):
         disallowed_ids = [c.id for c in disallowed_cities]
 
         if disallowed_ids:
-            # Clear user preferred_city_id pointing to removed regions
             db.query(models.User).filter(
                 models.User.preferred_city_id.in_(disallowed_ids)
             ).update({models.User.preferred_city_id: None}, synchronize_session=False)
 
-            # Remove demo properties in disallowed regions (along with their images)
-            old_demo_props = (
+            old_disallowed_demos = (
                 db.query(models.Property)
                 .filter(
                     models.Property.city_id.in_(disallowed_ids),
@@ -131,14 +157,13 @@ def sync_allowed_regions(db=None):
                 )
                 .all()
             )
-            for prop in old_demo_props:
+            for prop in old_disallowed_demos:
                 db.query(models.PropertyImage).filter(
                     models.PropertyImage.property_id == prop.id
                 ).delete(synchronize_session=False)
                 db.delete(prop)
             db.commit()
 
-            # Delete disallowed cities that no longer have any properties
             for c in disallowed_cities:
                 remaining_props = (
                     db.query(models.Property)
@@ -149,65 +174,62 @@ def sync_allowed_regions(db=None):
                     db.delete(c)
             db.commit()
 
-        # 3. Ensure sample demo properties exist inside allowed regions
-        allowed_city_ids = [
-            c.id
-            for c in db.query(models.City)
-            .filter(models.City.region.in_(ALLOWED_REGIONS))
-            .all()
-        ]
-        existing_allowed_demos = (
+        # 3. Ensure the exact 3 sample demo properties exist and belong to an active owner
+        active_owner = _get_or_create_active_owner(db)
+        expected_titles = {p["title"] for p in SAMPLE_PROPERTIES}
+        current_demos = (
             db.query(models.Property)
-            .filter(
-                models.Property.city_id.in_(allowed_city_ids),
-                models.Property.is_demo == 1,
-            )
-            .count()
-            if allowed_city_ids
-            else 0
+            .filter(models.Property.is_demo == 1)
+            .all()
+        )
+        current_demo_titles = {p.title for p in current_demos}
+        all_valid = (
+            len(current_demos) == len(SAMPLE_PROPERTIES)
+            and current_demo_titles == expected_titles
+            and all(p.user_id == active_owner.id for p in current_demos)
         )
 
-        if existing_allowed_demos == 0:
-            admin_user = (
-                db.query(models.User)
-                .filter(models.User.role == "Admin")
-                .first()
-                or db.query(models.User).first()
-            )
-            owner_id = admin_user.id if admin_user else None
-            if owner_id:
-                for p_data in SAMPLE_PROPERTIES:
-                    city = (
-                        db.query(models.City)
-                        .filter(models.City.name == p_data["city_name"])
-                        .first()
-                    )
-                    if city:
-                        prop = models.Property(
-                            title=p_data["title"],
-                            description=p_data["description"],
-                            price=p_data["price"],
-                            type=p_data["type"],
-                            bedrooms=p_data["bedrooms"],
-                            bathrooms=p_data["bathrooms"],
-                            area_sqft=p_data["area_sqft"],
-                            city_id=city.id,
-                            area=p_data.get("area", ""),
-                            user_id=owner_id,
-                            category=p_data["category"],
-                            is_demo=1,
-                        )
-                        db.add(prop)
-                        db.commit()
-                        db.refresh(prop)
+        if not all_valid:
+            # Replace outdated demo listings (never touches real listings where is_demo == 0)
+            for prop in current_demos:
+                db.query(models.PropertyImage).filter(
+                    models.PropertyImage.property_id == prop.id
+                ).delete(synchronize_session=False)
+                db.delete(prop)
+            db.commit()
 
-                        db.add(
-                            models.PropertyImage(
-                                property_id=prop.id,
-                                image_url=p_data["image"],
-                            )
+            for p_data in SAMPLE_PROPERTIES:
+                city = (
+                    db.query(models.City)
+                    .filter(models.City.name == p_data["city_name"])
+                    .first()
+                )
+                if city:
+                    prop = models.Property(
+                        title=p_data["title"],
+                        description=p_data["description"],
+                        price=p_data["price"],
+                        type=p_data["type"],
+                        bedrooms=p_data["bedrooms"],
+                        bathrooms=p_data["bathrooms"],
+                        area_sqft=p_data["area_sqft"],
+                        city_id=city.id,
+                        area=p_data.get("area", ""),
+                        user_id=active_owner.id,
+                        category=p_data["category"],
+                        is_demo=1,
+                    )
+                    db.add(prop)
+                    db.commit()
+                    db.refresh(prop)
+
+                    db.add(
+                        models.PropertyImage(
+                            property_id=prop.id,
+                            image_url=p_data["image"],
                         )
-                        db.commit()
+                    )
+                    db.commit()
     finally:
         if own_session:
             db.close()
@@ -226,9 +248,13 @@ def seed_db():
         for u_data in mock_users:
             user = db.query(models.User).filter(models.User.email == u_data["email"]).first()
             if not user:
+                try:
+                    hashed_pw = auth.get_password_hash("password123")
+                except Exception:
+                    hashed_pw = "disabled_placeholder_hash"
                 user = models.User(
                     email=u_data["email"],
-                    hashed_password=auth.get_password_hash("password123"),
+                    hashed_password=hashed_pw,
                     full_name=u_data["name"],
                     role=u_data["role"],
                     mobile=u_data["mobile"],
@@ -239,7 +265,7 @@ def seed_db():
                 db.refresh(user)
 
         sync_allowed_regions(db)
-        print("Database seeded for Rentmaaland Bolga (Upper East & North East Regions).")
+        print("Database seeded for Rentmaaland Bolga (Upper East & North East, 3 sample listings).")
     finally:
         db.close()
 
