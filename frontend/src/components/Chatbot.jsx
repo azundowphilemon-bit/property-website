@@ -9,13 +9,13 @@ export default function Chatbot() {
   const [showChat, setShowChat] = useState(false);
   const [chatMessage, setChatMessage] = useState('');
   const [chatHistory, setChatHistory] = useState([
-    { role: 'bot', text: 'You are welcome to Falibari Real Estate Management. How can I help you today?', properties: [] }
+    { role: 'bot', text: 'Welcome to Rentmaaland Bolga! How can I help you find a home or land in Upper East or North East?', properties: [] }
   ]);
   const messagesEndRef = useRef(null);
   const router = useRouter();
   const pathname = usePathname();
 
-  const suggestions = ["Accra properties", "Rentals in Kumasi", "Cheapest price", "Houses for sale"];
+  const suggestions = ["Bolgatanga properties", "Rentals in Nalerigu", "Walewale homes", "Cheapest price"];
 
   useEffect(() => {
     const checkUser = () => {
@@ -28,7 +28,7 @@ export default function Chatbot() {
             setChatHistory(prev => {
               if (prev[0] && prev[0].role === 'bot') {
                 const updated = [...prev];
-                updated[0] = { ...updated[0], text: `You are welcome to Falibari Real Estate Management, ${name}. How can I help you today?` };
+                updated[0] = { ...updated[0], text: `Welcome to Rentmaaland Bolga, ${name}! How can I help you in Upper East or North East today?` };
                 return updated;
               }
               return prev;
@@ -42,7 +42,7 @@ export default function Chatbot() {
       setChatHistory(prev => {
         if (prev[0] && prev[0].role === 'bot') {
           const updated = [...prev];
-          updated[0] = { ...updated[0], text: 'You are welcome to Falibari Real Estate Management. How can I help you today?' };
+          updated[0] = { ...updated[0], text: 'Welcome to Rentmaaland Bolga! How can I help you find a home or land in Upper East or North East?' };
           return updated;
         }
         return prev;
@@ -97,26 +97,32 @@ export default function Chatbot() {
 
   if (!showChat) {
     return (
-      <button className={styles.bubble} onClick={() => setShowChat(true)}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <button
+        type="button"
+        className={styles.bubble}
+        onClick={() => setShowChat(true)}
+        aria-label="Open Rentmaaland Bolga AI Assistant"
+        title="Ask Rentmaaland Bolga Assistant"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </button>
     );
   }
 
   return (
-    <div className={styles.window}>
+    <div className={styles.window} role="dialog" aria-label="Rentmaaland Bolga AI Assistant">
       <div className={styles.header}>
         <div className={styles.headerTitle}>
-          <div className={styles.statusDot}></div>
-          AI Assistant
+          <div className={styles.statusDot} aria-hidden="true"></div>
+          Rentmaaland Assistant
         </div>
-        <button className={styles.closeBtn} onClick={() => setShowChat(false)}>
+        <button type="button" className={styles.closeBtn} onClick={() => setShowChat(false)} aria-label="Close chat assistant">
           <span className={styles.closeBtnText}>Close</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
       
-      <div className={styles.messages}>
+      <div className={styles.messages} role="log" aria-live="polite">
         {chatHistory.map((msg, i) => (
           <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '85%', width: '100%' }}>
             <div className={`${styles.message} ${msg.role === 'user' ? styles.userMsg : styles.botMsg}`} style={{ width: 'fit-content', alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
@@ -142,11 +148,12 @@ export default function Chatbot() {
         <input
           type="text"
           className={styles.input}
-          placeholder="Ask about properties..."
+          placeholder="Ask about Bolga, Navrongo, Walewale..."
+          aria-label="Type your property question"
           value={chatMessage}
           onChange={(e) => setChatMessage(e.target.value)}
         />
-        <button type="submit" className={styles.sendBtn} disabled={!chatMessage.trim()}>
+        <button type="submit" className={styles.sendBtn} disabled={!chatMessage.trim()} aria-label="Send message">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
         </button>
       </form>

@@ -58,7 +58,7 @@ export default function Login() {
       <main className={styles.container}>
         <div className={`${styles.authCard} animate-fade-in`}>
           <h1 className={styles.title}>Welcome Back</h1>
-          <p className={styles.subtitle}>Sign in to Falibari Estate</p>
+          <p className={styles.subtitle}>Sign in to Rentmaaland Bolga</p>
 
           {error && <div className={styles.error}>{error}</div>}
 

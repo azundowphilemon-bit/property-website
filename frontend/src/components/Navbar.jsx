@@ -33,9 +33,9 @@ export default function Navbar() {
 
   return (
     <header className={styles.header}>
-      <nav className={styles.nav}>
-        <Link href="/" className={styles.logo} onClick={() => setIsOpen(false)}>
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#gradient)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <nav className={styles.nav} aria-label="Primary navigation">
+        <Link href="/" className={styles.logo} onClick={() => setIsOpen(false)} aria-label="Rentmaaland Bolga Home">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#gradient)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <defs>
               <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="var(--accent-primary)" />
@@ -45,13 +45,14 @@ export default function Navbar() {
             <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
             <polyline points="9 22 9 12 15 12 15 22"/>
           </svg>
-          Falibari <span>Estate</span>
+          Rentmaaland <span>Bolga</span>
         </Link>
         
         <button 
           className={styles.hamburger} 
           onClick={() => setIsOpen(!isOpen)}
-          aria-label="Toggle navigation menu"
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isOpen}
         >
           {isOpen ? (
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

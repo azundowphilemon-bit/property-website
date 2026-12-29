@@ -15,7 +15,7 @@ export default function TermsAndConditions() {
             Terms & <span className="gradient-text">Conditions</span>
           </h1>
           <p className={styles.subtitle}>
-            Please read these Terms and Conditions carefully. They govern your use of the Falibari Real Estate platform, escrow services, and legal rights.
+            Please read these Terms and Conditions carefully. They govern your use of the Rentmaaland Bolga platform, escrow services, and legal rights across the Upper East and North East Regions.
           </p>
           <div className={styles.lastUpdated}>Last Updated: {lastUpdated}</div>
 
@@ -23,7 +23,7 @@ export default function TermsAndConditions() {
             <section className={styles.section}>
               <h2>1. Agreement to Terms</h2>
               <p>
-                By accessing, browsing, or registering on the Falibari Real Estate Platform (the "Platform"), you agree to be bound by these Terms and Conditions of Service. If you do not agree to these terms, you must immediately cease all access and utilization of our services.
+                By accessing, browsing, or registering on the Rentmaaland Bolga Platform (the "Platform"), you agree to be bound by these Terms and Conditions of Service. If you do not agree to these terms, you must immediately cease all access and utilization of our services.
               </p>
             </section>
 
@@ -46,24 +46,24 @@ export default function TermsAndConditions() {
               </p>
               <ul>
                 <li><strong>Accuracy:</strong> All listings must reflect true prices, correct category labels, accurate bedroom/bathroom counts, and exact square footage.</li>
-                <li><strong>Location & Area Specification:</strong> Listing creators must select the correct Region/City from the dropdown menu and explicitly write the true, specific **Area / Neighborhood** name (e.g., "Airport Residential" or "East Legon" inside Accra). Deliberate misrepresentation of property locations to attract higher valuations is strictly prohibited.</li>
+                <li><strong>Location &amp; Area Specification:</strong> Listings are restricted exclusively to the Upper East and North East Regions. Listing creators must select the correct Town/Municipality from the dropdown menu and explicitly write the true, specific Area / Neighborhood name (e.g., &quot;SSNIT Estates / Bukere&quot; in Bolgatanga or &quot;Vea Road&quot; in Navrongo). Deliberate misrepresentation of property locations is strictly prohibited.</li>
               </ul>
             </section>
 
             <section id="escrow" className={styles.section}>
               <h2>4. Secured Transaction Escrow Services</h2>
               <p>
-                Falibari Real Estate operates a secure, multi-stage escrow system designed to eliminate financial risks in property purchase and rental:
+                Rentmaaland Bolga operates a secure, multi-stage escrow system designed to eliminate financial risks in property purchase and rental:
               </p>
               <ol>
                 <li>
                   <strong>Listing Verification:</strong> Once an inquiry is initiated, administrators review the listing parameters.
                 </li>
                 <li>
-                  <strong>Document Holding:</strong> The seller must securely upload and deposit original ownership documents (such as land titles, structural permits, or leases) with Falibari administration.
+                  <strong>Document Holding:</strong> The seller must securely upload and deposit original ownership documents (such as land titles, structural permits, or leases) with Rentmaaland Bolga administration.
                 </li>
                 <li>
-                  <strong>Escrow Payment:</strong> The buyer transfers the agreed funds to the Falibari Corporate Escrow Account at Ghana Commercial Bank (GCB). Direct payments between buyers and sellers bypassing our escrow system are strictly prohibited and nullify all platform transaction protections.
+                  <strong>Escrow Payment:</strong> The buyer transfers the agreed funds to the Rentmaaland Bolga Corporate Escrow Account at Ghana Commercial Bank (GCB). Direct payments between buyers and sellers bypassing our escrow system are strictly prohibited and nullify all platform transaction protections.
                 </li>
                 <li>
                   <strong>Completion:</strong> Upon clearing of GCB payment and mutual confirmation, the platform releases the ownership deeds to the buyer and releases the escrow balance (minus platform service commissions) to the seller.
@@ -79,7 +79,7 @@ export default function TermsAndConditions() {
               <ul>
                 <li><strong>Freeze:</strong> Raising a dispute immediately freezes all escrow funds and halts document transfers.</li>
                 <li><strong>Evidence:</strong> Both parties must submit proof (receipts, lease drafts, inspection reports) to our administrators within five (5) business days.</li>
-                <li><strong>CEO Verdict:</strong> The CEO of Falibari Real Estate, or designated arbiters, will review the evidence and issue a binding resolution within ten (10) business days. Escrow funds will be returned or disbursed strictly in accordance with this verdict.</li>
+                <li><strong>CEO Verdict:</strong> The CEO of Rentmaaland Bolga, or designated arbiters, will review the evidence and issue a binding resolution within ten (10) business days. Escrow funds will be returned or disbursed strictly in accordance with this verdict.</li>
               </ul>
             </section>
 
@@ -93,14 +93,14 @@ export default function TermsAndConditions() {
             <section className={styles.section}>
               <h2>7. Limitation of Liability & Indemnification</h2>
               <p>
-                Falibari Real Estate operates as a secured marketplace directory and transaction escrow mediator. We do not accept liability for structural defects, tenant behavior, or market fluctuations. You agree to indemnify Falibari Real Estate and its executives from any claims, actions, or losses arising from your use of the Platform or breaches of these Terms.
+                Rentmaaland Bolga operates as a secured marketplace directory and transaction escrow mediator. We do not accept liability for structural defects, tenant behavior, or market fluctuations. You agree to indemnify Rentmaaland Bolga and its executives from any claims, actions, or losses arising from your use of the Platform or breaches of these Terms.
               </p>
             </section>
 
             <section className={styles.section}>
               <h2>8. Contact & Legal Inquiry</h2>
               <p>
-                For questions regarding these Terms, or to report listing violations, please contact our Legal Compliance Department at <a href="mailto:falibari@yahoo.com">falibari@yahoo.com</a> or visit our corporate headquarters in Accra.
+                For questions regarding these Terms, or to report listing violations, please contact Rentmaaland Bolga at <a href="mailto:falibari@yahoo.com">falibari@yahoo.com</a> or visit our office in Bolgatanga, Upper East Region.
               </p>
             </section>
           </div>

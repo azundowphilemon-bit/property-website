@@ -59,7 +59,7 @@ export default function ContactUs() {
       if (res.ok) {
         setStatusMsg({ 
           type: 'success', 
-          text: 'Inquiry securely submitted! Falibari Administration has received your request and logged it to our Google Sheets monitoring system. An email copy has been dispatched.' 
+          text: 'Inquiry securely submitted! Rentmaaland Bolga Administration has received your request and logged it to our monitoring system. An email copy has been dispatched.' 
         });
         setFormData(prev => ({
           ...prev,
@@ -88,12 +88,12 @@ export default function ContactUs() {
       <main className={styles.main}>
         {/* Header Block */}
         <section className={`${styles.header} animate-fade-in`}>
-          <span className={styles.badge}>ADMINISTRATIVE BOARD MEDIATION</span>
+          <span className={styles.badge}>RENTMAALAND BOLGA DESK • UPPER EAST &amp; NORTH EAST</span>
           <h1 className={styles.title}>
-            Contact <span className="gradient-text">Falibari Board</span>
+            Contact <span className="gradient-text">Rentmaaland Bolga</span>
           </h1>
           <p className={styles.subtitle}>
-            In compliance with our uncompromised escrow protection model, we do not expose direct agent contact numbers. All inquiries are securely funneled and mediated by Falibari Corporate Administration.
+            In compliance with our escrow protection model, all inquiries for Upper East and North East listings are securely funneled and coordinated by Rentmaaland Bolga Administration.
           </p>
         </section>
 
@@ -115,7 +115,7 @@ export default function ContactUs() {
                 </div>
                 <h3>Access Restricted to Members</h3>
                 <p className={styles.restrictedText}>
-                  In compliance with our escrow protection model, you must be logged in to submit a secure inquiry to the Falibari Board.
+                  In compliance with our escrow protection model, you must be logged in to submit a secure inquiry to Rentmaaland Bolga.
                 </p>
                 <div className={styles.authButtons}>
                   <Link href="/login" className="btn-primary" style={{ display: 'inline-block', width: '100%', maxWidth: '240px', textAlign: 'center', marginBottom: '4px' }}>
@@ -208,7 +208,7 @@ export default function ContactUs() {
             <div className={styles.securityIcon}>🔐</div>
             <h3>Why is contact mediated?</h3>
             <p>
-              By ensuring all communications flow through Falibari Admin, we protect buyers from predatory solicitation and sellers from unverified accounts.
+              By ensuring all communications flow through Rentmaaland Bolga Admin, we protect buyers and tenants from predatory solicitation and sellers from unverified accounts.
             </p>
             
             <div className={styles.infoDivider}></div>
@@ -219,8 +219,8 @@ export default function ContactUs() {
                 <div className={styles.infoValue}>falibari@yahoo.com</div>
               </div>
               <div className={styles.infoItem}>
-                <div className={styles.infoLabel}>LEADERSHIP HEADQUARTERS</div>
-                <div className={styles.infoValue}>Accra Metropolitan Area, Ghana</div>
+                <div className={styles.infoLabel}>OFFICE &amp; SERVICE AREA</div>
+                <div className={styles.infoValue}>Bolgatanga, Upper East &amp; North East Regions, Ghana</div>
               </div>
               <div className={styles.infoItem}>
                 <div className={styles.infoLabel}>OFFICIAL LEDGER MONITORING</div>

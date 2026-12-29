@@ -161,7 +161,7 @@ export default function UploadProperty() {
       <main className={styles.container}>
         <div className={`${styles.card} animate-fade-in`}>
           <h1 className={styles.title}>Post a <span className="gradient-text">Property</span></h1>
-          <p className={styles.subtitle}>Fill in the details below to list your property on Falibari Estate.</p>
+          <p className={styles.subtitle}>Fill in the details below to list your Upper East or North East property on Rentmaaland Bolga.</p>
 
           <form className={styles.form} onSubmit={handleUpload}>
             <div className={styles.formGroup}>
@@ -207,9 +207,9 @@ export default function UploadProperty() {
                 onChange={(e) => setNewProperty({...newProperty, city_id: e.target.value})}
                 required
               >
-                <option value="" disabled>Select a city</option>
+                <option value="" disabled>Select a town (Upper East / North East)</option>
                 {cities.map(city => (
-                  <option key={city.id} value={city.id}>{city.name}</option>
+                  <option key={city.id} value={city.id}>{city.name} — {city.region}</option>
                 ))}
               </select>
             </div>
@@ -219,7 +219,7 @@ export default function UploadProperty() {
               <input 
                 type="text" 
                 className={styles.input}
-                placeholder="e.g. East Legon"
+                placeholder="e.g. SSNIT Estates, Zaare, Vea Road"
                 value={newProperty.area}
                 onChange={(e) => setNewProperty({...newProperty, area: e.target.value})}
                 required

@@ -57,7 +57,9 @@ export default function PropertyCard({ property, cities, currentUser, onDelete, 
   // canDelete is false in browseMode — users browsing to buy/rent cannot delete others' listings
   const canDelete = !browseMode && (isOwner || isAdmin);
 
-  const city = cities?.find(c => c.id === property.city_id)?.name || 'Unknown Location';
+  const cityObj = cities?.find(c => c.id === property.city_id);
+  const city = cityObj?.name || 'Bolgatanga';
+  const regionLabel = cityObj?.region ? `${cityObj.region}` : '';
 
   const handleCardClick = () => {
     if (guestMode) {
@@ -67,10 +69,20 @@ export default function PropertyCard({ property, cities, currentUser, onDelete, 
     }
   };
 
+  const handleCardKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleCardClick();
+    }
+  };
+
   return (
-    <div
+    <article
       className={`${styles.card} glass ${guestMode ? styles.guestCard : ''}`}
       onClick={handleCardClick}
+      onKeyDown={handleCardKeyDown}
+      tabIndex={0}
+      aria-label={`${property.title}, GHS ${property.price.toLocaleString()}, ${city}${regionLabel ? `, ${regionLabel} Region` : ''}`}
     >
       {canDelete && (
         <button
@@ -92,19 +104,22 @@ export default function PropertyCard({ property, cities, currentUser, onDelete, 
 
       <div className={styles.imageContainer}>
         <button
+          type="button"
           className={`${styles.compareBtn} ${isCompared ? styles.compareBtnActive : ''}`}
           onClick={handleCompareClick}
           title="Compare Property"
+          aria-label={isCompared ? `Remove ${property.title} from comparison` : `Add ${property.title} to comparison`}
+          aria-pressed={isCompared}
         >
           ⚖️
         </button>
         {images.length > 1 && (
           <>
-            <button className={`${styles.navButton} ${styles.prev}`} onClick={prevImg}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+            <button type="button" className={`${styles.navButton} ${styles.prev}`} onClick={prevImg} aria-label="Previous property photo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
             </button>
-            <button className={`${styles.navButton} ${styles.next}`} onClick={nextImg}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+            <button type="button" className={`${styles.navButton} ${styles.next}`} onClick={nextImg} aria-label="Next property photo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
             </button>
             <div className={styles.badge}>{currentImgIndex + 1} / {images.length}</div>
           </>
@@ -165,8 +180,11 @@ export default function PropertyCard({ property, cities, currentUser, onDelete, 
         <h3 className={styles.title} title={property.title}>{property.title}</h3>
 
         <div className={styles.location}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
-          {property.area ? `${property.area}, ${city}` : city}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
+          <span>
+            {property.area ? `${property.area}, ${city}` : city}
+            {regionLabel ? ` · ${regionLabel}` : ''}
+          </span>
           {property.category && (
             <span className={styles.categoryBadge}>{property.category}</span>
           )}
@@ -189,6 +207,6 @@ export default function PropertyCard({ property, cities, currentUser, onDelete, 
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

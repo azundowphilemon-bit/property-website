@@ -1,12 +1,21 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './ContactModal.module.css';
 import { API_URL as API } from '@/lib/api';
 
 export default function ContactModal({ isOpen, onClose, defaultMessage, propertyId }) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
   
   if (!isOpen) return null;
 
@@ -57,20 +66,20 @@ export default function ContactModal({ isOpen, onClose, defaultMessage, property
   };
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={styles.overlay} onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
       <div className={`${styles.modal} glass`} onClick={e => e.stopPropagation()}>
-        <button className={styles.closeButton} onClick={onClose}>×</button>
+        <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close contact dialog">×</button>
         
         {success ? (
-          <div className={styles.successState}>
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--success)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <div className={styles.successState} role="status">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--success)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             <h3>Message Sent!</h3>
-            <p>Our team will contact you shortly.</p>
+            <p>Rentmaaland Bolga management will contact you shortly.</p>
           </div>
         ) : (
           <>
-            <h2 className={styles.title}>Contact Management</h2>
-            <p className={styles.subtitle}>Directly reach our CEOs (Philemon, Albert, Tommy) regarding this property.</p>
+            <h2 id="contact-modal-title" className={styles.title}>Contact Rentmaaland Bolga</h2>
+            <p className={styles.subtitle}>Directly reach our management team (Philemon, Albert, Tommy) regarding this Upper East / North East property.</p>
             
             <form onSubmit={handleSubmit} className={styles.form}>
               <div className={styles.row}>

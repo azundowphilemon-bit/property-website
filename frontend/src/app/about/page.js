@@ -13,12 +13,12 @@ export default function AboutUs() {
         {/* Luxury Hero Section (Inspired by Sotheby's Elite Branding) */}
         <section className={`${styles.hero} animate-fade-in`}>
           <div className={styles.heroGlow}></div>
-          <span className={styles.badge}>THE ART OF SECURE REAL ESTATE</span>
+          <span className={styles.badge}>RENTMAALAND BOLGA • UPPER EAST &amp; NORTH EAST</span>
           <h1 className={styles.heroTitle}>
-            Where Exquisite Living Meets <span className="gradient-text">Absolute Security</span>
+            Where Northern Living Meets <span className="gradient-text">Absolute Security</span>
           </h1>
           <p className={styles.heroSub}>
-            Falibari Estate is West Africa's premier, fully-mediated property ecosystem. Combining the luxurious aspiration of global real estate with the rigorous data transparency of modern tech, we protect your legacy by eliminating all transaction risks.
+            Rentmaaland Bolga is the dedicated, fully-mediated property agency for Ghana&apos;s Upper East and North East Regions. Combining local community trust with modern escrow protection, we make renting, buying, and selling safe and accessible.
           </p>
           <div className={styles.heroActions}>
             <Link href="/dashboard" className="btn-primary">
@@ -44,8 +44,8 @@ export default function AboutUs() {
             </div>
             <div className={styles.statDivider}></div>
             <div className={styles.statItem}>
-              <div className={styles.statNumber}>16</div>
-              <div className={styles.statLabel}>Ghanaian Regions Covered</div>
+              <div className={styles.statNumber}>2</div>
+              <div className={styles.statLabel}>Focused Regions (Upper East &amp; North East)</div>
             </div>
             <div className={styles.statDivider}></div>
             <div className={styles.statItem}>
@@ -65,14 +65,14 @@ export default function AboutUs() {
               In a rapidly growing property market, the greatest luxury is not Italian marble or infinity pools—**it is peace of mind.** For too long, families and builders in West Africa have faced systemic risks: untrusted anonymous agents, duplicate property sales, and unsecured pre-payments.
             </p>
             <p className={styles.accentText}>
-              <strong>Falibari Estate was established to change this narrative.</strong> By combining state-of-the-art transaction monitoring with an offline, physical document escrow gate, we have created a flawless ecosystem. We take complete custody of the risk so that you can focus on the beauty of your investment.
+              <strong>Rentmaaland Bolga was established to change this narrative.</strong> By combining state-of-the-art transaction monitoring with an offline, physical document escrow gate in Bolgatanga, we have created a dependable local ecosystem across Upper East and North East.
             </p>
           </div>
         </section>
 
         {/* The Five Pillars of Uncompromised Security */}
         <section className={styles.servicesSection}>
-          <span className={styles.sectionSubtitle}>THE FALIBARI PROMISE</span>
+          <span className={styles.sectionSubtitle}>THE RENTMAALAND BOLGA PROMISE</span>
           <h2 className={styles.sectionTitle}>
             The Pillars of <span className="gradient-text">Bespoke Mediation</span>
           </h2>
@@ -86,7 +86,7 @@ export default function AboutUs() {
               <div className={styles.serviceIcon}>🛡️</div>
               <h3>1. Secure Document Escrow</h3>
               <p>
-                We serve as the trusted custodian of your transaction. Sellers are required to deposit physical deed papers and purchase contracts directly with Falibari administrators before any payments are authorized, eliminating document fraud.
+                We serve as the trusted custodian of your transaction. Sellers are required to deposit physical deed papers and purchase contracts directly with Rentmaaland Bolga administrators before any payments are authorized, eliminating document fraud.
               </p>
             </div>
 
@@ -95,7 +95,7 @@ export default function AboutUs() {
               <div className={styles.serviceIcon}>👔</div>
               <h3>2. Coordinated On-Site Viewings</h3>
               <p>
-                To maintain absolute integrity, you never deal with off-platform agents. When a viewing is requested, a certified Falibari regional agent is dispatched automatically to meet you at the property. No direct contact details are exposed.
+                To maintain absolute integrity, you never deal with unverified off-platform agents. When a viewing is requested, a certified Rentmaaland Bolga agent is dispatched to meet you at the property across Upper East or North East.
               </p>
             </div>
 
@@ -144,11 +144,11 @@ export default function AboutUs() {
               <span className={styles.ceoTitle}>A MESSAGE FROM OUR FOUNDER</span>
               <h2>"Security is not a feature. It is a promise."</h2>
               <blockquote className={styles.ceoQuote}>
-                "At Falibari, we believe that purchasing property should be as secure and elegant as the home itself. We took the hard work of verifying land documents, coordinating regional viewing logistics, and protecting payments, and built a system where fraud is structurally impossible."
+                "At Rentmaaland Bolga, we believe that finding a home or land in the Upper East and North East Regions should be simple, transparent, and completely protected. We verify land documents, coordinate viewings, and protect payments so fraud has no place here."
               </blockquote>
               <div className={styles.ceoDetails}>
                 <strong>Philemon Azundow</strong>
-                <span>Chief Executive Officer, Falibari Estate</span>
+                <span>Chief Executive Officer, Rentmaaland Bolga</span>
               </div>
             </div>
             <div className={styles.ceoImagePlaceholder}>
@@ -164,7 +164,7 @@ export default function AboutUs() {
         <section className={styles.cta}>
           <div className={`${styles.ctaCard} glass`}>
             <h2>Enter the Future of Trusted Real Estate</h2>
-            <p>Experience the uncompromised standard of premium escrow-backed property listings across West Africa.</p>
+            <p>Experience verified, escrow-backed homes, rentals, and land across the Upper East and North East Regions with Rentmaaland Bolga.</p>
             <div className={styles.ctaActions}>
               <Link href="/register" className="btn-primary">
                 Establish Your Profile

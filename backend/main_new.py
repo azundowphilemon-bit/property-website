@@ -77,17 +77,20 @@ if is_sqlite and sqlite_db_path and sqlite_db_path != ":memory:":
     except Exception as e:
         print(f"Error during schema migration: {e}")
 
-# --- AUTO-SEED DATABASE IF EMPTY (CRITICAL FOR RENDER FREE TIER) ---
+# --- AUTO-SEED & RESTRICT TO UPPER EAST + NORTH EAST REGIONS ---
+ALLOWED_REGIONS = ("Upper East", "North East")
 try:
     from database import SessionLocal
+    import seed
     db_session = SessionLocal()
-    city_count = db_session.query(models.City).count()
-    if city_count == 0:
-        import seed
-        print("Database is empty. Auto-seeding default records...")
+    user_count = db_session.query(models.User).count()
+    if user_count == 0:
+        print("Database is empty. Auto-seeding Rentmaaland Bolga default records...")
         seed.seed_db()
+    else:
+        seed.sync_allowed_regions(db_session)
 except Exception as e:
-    print(f"Error during auto-seeding: {e}")
+    print(f"Error during auto-seeding / region sync: {e}")
 finally:
     try:
         db_session.close()
@@ -96,18 +99,18 @@ finally:
 
 
 print("\n" + "="*50)
-print("  FALIBARI REAL ESTATE BACKEND STARTING")
+print("  RENTMAALAND BOLGA BACKEND STARTING")
 print(f"  EXECUTING FILE: {os.path.abspath(__file__)}")
 print(f"  WORKING DIR:    {os.getcwd()}")
 print("  Mounting Admin Routes...")
 print("="*50 + "\n")
 
-app = FastAPI(title="Falibari Real Estate Property API")
+app = FastAPI(title="Rentmaaland Bolga Property API")
 
 # Simple Test Endpoint to verify file is loading
 @app.get("/")
 def read_root():
-    return {"message": "Falibari Real Estate API is running", "status": "ok"}
+    return {"message": "Rentmaaland Bolga API is running", "status": "ok"}
 
 @app.get("/health")
 def health_check():
@@ -239,19 +242,19 @@ def register(user_data: dict, db: Session = Depends(get_db)):
     welcome_html = f"""
     <div style="font-family: 'Arial', sans-serif; max-width: 600px; margin: 0 auto; background-color: #080B12; color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #1E2330;">
         <div style="background: linear-gradient(135deg, #D4AF37, #B68D25); padding: 30px; text-align: center;">
-            <h1 style="color: #080B12; margin: 0; font-size: 28px; letter-spacing: 1px;">FALIBARI</h1>
-            <p style="color: #080B12; margin: 5px 0 0 0; font-size: 14px; font-weight: 600;">REAL ESTATE MANAGEMENT</p>
+            <h1 style="color: #080B12; margin: 0; font-size: 28px; letter-spacing: 1px;">RENTMAALAND BOLGA</h1>
+            <p style="color: #080B12; margin: 5px 0 0 0; font-size: 14px; font-weight: 600;">UPPER EAST & NORTH EAST REAL ESTATE</p>
         </div>
         <div style="padding: 40px 30px; background-color: #0A0E17;">
             <h2 style="color: #D4AF37; margin-top: 0;">Welcome, {new_user.full_name}!</h2>
-            <p style="color: #A0AABF; line-height: 1.6; font-size: 16px;">Thank you for registering on Falibari Real Estate. Your premium account has been successfully created.</p>
-            <p style="color: #A0AABF; line-height: 1.6; font-size: 16px;">You can now securely browse exclusive properties, or upload your own listings to our network across Ghana.</p>
+            <p style="color: #A0AABF; line-height: 1.6; font-size: 16px;">Thank you for registering on Rentmaaland Bolga. Your secure account has been successfully created.</p>
+            <p style="color: #A0AABF; line-height: 1.6; font-size: 16px;">You can now securely browse verified properties or upload your own listings across Upper East and North East Regions.</p>
             <div style="text-align: center; margin: 40px 0;">
                 <a href="{FRONTEND_URL}/login" style="background: linear-gradient(135deg, #D4AF37, #B68D25); color: #080B12; padding: 14px 32px; text-decoration: none; border-radius: 30px; font-weight: bold; font-size: 16px; display: inline-block;">Access Your Dashboard</a>
             </div>
         </div>
         <div style="background-color: #080B12; padding: 24px; text-align: center; border-top: 1px solid #1E2330;">
-            <p style="color: #6B7280; font-size: 13px; margin: 0;">© 2026 Falibari Real Estate. All rights reserved.</p>
+            <p style="color: #6B7280; font-size: 13px; margin: 0;">© 2026 Rentmaaland Bolga. All rights reserved.</p>
             <p style="color: #6B7280; font-size: 13px; margin: 8px 0 0 0;">Philemon Azundow (CEO)</p>
         </div>
     </div>
@@ -260,7 +263,7 @@ def register(user_data: dict, db: Session = Depends(get_db)):
     # Automation: Send Welcome Email
     automation_utils.send_email(
         new_user.email,
-        "Welcome to Falibari Real Estate!",
+        "Welcome to Rentmaaland Bolga!",
         welcome_html
     )
     
@@ -448,21 +451,41 @@ def delete_account(data: dict, db: Session = Depends(get_db), current_user: mode
 
 @app.get("/api/cities")
 def get_cities(db: Session = Depends(get_db)):
-    return db.query(models.City).all()
+    cities = (
+        db.query(models.City)
+        .filter(models.City.region.in_(ALLOWED_REGIONS))
+        .all()
+    )
+    # Sort Upper East first (Bolgatanga at top), then North East (Nalerigu/Walewale first)
+    priority = {"Bolgatanga": 0, "Navrongo": 1, "Bawku": 2, "Zebilla": 3, "Sandema": 4, "Nalerigu": 0, "Walewale": 1, "Gambaga": 2}
+    cities.sort(key=lambda c: (0 if c.region == "Upper East" else 1, priority.get(c.name, 99), c.name))
+    return cities
 
 @app.get("/api/properties")
 def get_properties(
     city_id: Optional[int] = None,
+    region: Optional[str] = None,
     property_type: Optional[str] = None,
     category: Optional[str] = None,
     min_price: Optional[float] = None,
     max_price: Optional[float] = None,
     db: Session = Depends(get_db)
 ):
-    query = db.query(models.Property).join(models.User).filter(models.User.is_active == 1).options(joinedload(models.Property.images))
+    query = (
+        db.query(models.Property)
+        .join(models.User)
+        .join(models.City)
+        .filter(
+            models.User.is_active == 1,
+            models.City.region.in_(ALLOWED_REGIONS),
+        )
+        .options(joinedload(models.Property.images))
+    )
     
     if city_id:
         query = query.filter(models.Property.city_id == city_id)
+    if region and region in ALLOWED_REGIONS:
+        query = query.filter(models.City.region == region)
     if property_type:
         query = query.filter(models.Property.type == property_type)
     if category:
@@ -484,6 +507,13 @@ def create_property(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
+    selected_city = db.query(models.City).filter(models.City.id == property_data["city_id"]).first()
+    if not selected_city or selected_city.region not in ALLOWED_REGIONS:
+        raise HTTPException(
+            status_code=400,
+            detail="Only properties located in the Upper East and North East Regions are supported."
+        )
+
     new_prop = models.Property(
         title=property_data["title"],
         description=property_data.get("description", ""),
@@ -798,15 +828,14 @@ def download_report(inquiry_id: int, db: Session = Depends(get_db), current_user
 def chatbot(data: dict, db: Session = Depends(get_db)):
     user_msg = data.get("message", "").lower()
     
-    cities = db.query(models.City).all()
+    cities = db.query(models.City).filter(models.City.region.in_(ALLOWED_REGIONS)).all()
     found_city = None
     
-    # Sort cities by length (descending) to match "Cape Coast" before "Coast"
+    # Sort cities by length (descending) to match longer names first
     cities.sort(key=lambda x: len(x.name), reverse=True)
     
     import re
     for city in cities:
-        # Use regex to match whole words only (e.g. "Ho" matches "Ho" but not "House")
         pattern = r'\b' + re.escape(city.name.lower()) + r'\b'
         if re.search(pattern, user_msg):
             found_city = city
@@ -823,55 +852,95 @@ def chatbot(data: dict, db: Session = Depends(get_db)):
         
         matched_props = props
         if not props:
-            response = f"I'm sorry, we currently don't have any properties listed in {found_city.name}."
+            response = f"We currently don't have any listings in {found_city.name} ({found_city.region} Region). Reach out to Rentmaaland Bolga and we'll help source one for you!"
         else:
-            response = f"Yes! We have {len(props)} properties in {found_city.name}."
+            response = f"Yes! Rentmaaland Bolga has {len(props)} listing(s) in {found_city.name} ({found_city.region} Region)."
                 
+    elif "upper east" in user_msg or "north east" in user_msg:
+        target_region = "Upper East" if "upper east" in user_msg else "North East"
+        props = (
+            db.query(models.Property)
+            .join(models.User)
+            .join(models.City)
+            .filter(models.City.region == target_region, models.User.is_active == 1)
+            .options(joinedload(models.Property.images))
+            .limit(5)
+            .all()
+        )
+        matched_props = props
+        if props:
+            response = f"Here are {len(props)} verified listings in the {target_region} Region:"
+        else:
+            response = f"We currently don't have listings in the {target_region} Region."
+
     elif "price" in user_msg or "budget" in user_msg or "cost" in user_msg:
-        # Generic price check - show cheapest
-        cheapest_props = db.query(models.Property).join(models.User).filter(
-            models.User.is_active == 1
-        ).options(joinedload(models.Property.images)).order_by(models.Property.price.asc()).limit(5).all()
+        # Generic price check - show cheapest in allowed regions
+        cheapest_props = (
+            db.query(models.Property)
+            .join(models.User)
+            .join(models.City)
+            .filter(models.User.is_active == 1, models.City.region.in_(ALLOWED_REGIONS))
+            .options(joinedload(models.Property.images))
+            .order_by(models.Property.price.asc())
+            .limit(5)
+            .all()
+        )
         
         matched_props = cheapest_props
         if cheapest_props:
-            response = f"Here are our most budget-friendly properties, starting from GHS {cheapest_props[0].price:,.2f} in {cheapest_props[0].city.name}."
+            response = f"Here are our most budget-friendly properties in Upper East & North East, starting from GHS {cheapest_props[0].price:,.2f} in {cheapest_props[0].city.name}."
         else:
-            response = "We have various properties to suit different budgets. Please check our listings page for details."
+            response = "We have various properties to suit different budgets across Upper East & North East. Please check our listings page for details."
 
     elif "rent" in user_msg:
-        props = db.query(models.Property).join(models.User).filter(
-            models.Property.type == "Rent", 
-            models.User.is_active == 1
-        ).options(joinedload(models.Property.images)).limit(5).all()
+        props = (
+            db.query(models.Property)
+            .join(models.User)
+            .join(models.City)
+            .filter(models.Property.type == "Rent", models.User.is_active == 1, models.City.region.in_(ALLOWED_REGIONS))
+            .options(joinedload(models.Property.images))
+            .limit(5)
+            .all()
+        )
         
         matched_props = props
         if props:
-             response = "Here are some of our top rental listings currently available:"
+             response = "Here are some of our top rental listings in Upper East & North East:"
         else:
              response = "We currently don't have rental properties available."
 
     elif "buy" in user_msg or "sale" in user_msg:
-        props = db.query(models.Property).join(models.User).filter(
-            models.Property.type == "Buy", 
-            models.User.is_active == 1
-        ).options(joinedload(models.Property.images)).limit(5).all()
+        props = (
+            db.query(models.Property)
+            .join(models.User)
+            .join(models.City)
+            .filter(models.Property.type == "Buy", models.User.is_active == 1, models.City.region.in_(ALLOWED_REGIONS))
+            .options(joinedload(models.Property.images))
+            .limit(5)
+            .all()
+        )
         
         matched_props = props
         if props:
-             response = "Here are some premium properties currently for sale:"
+             response = "Here are some verified properties currently for sale in Upper East & North East:"
         else:
              response = "We currently don't have properties for sale."
              
     else:
         # Default Welcome / Help - list latest 3 properties as suggestions
-        props = db.query(models.Property).join(models.User).filter(
-            models.User.is_active == 1
-        ).options(joinedload(models.Property.images)).order_by(models.Property.id.desc()).limit(3).all()
+        props = (
+            db.query(models.Property)
+            .join(models.User)
+            .join(models.City)
+            .filter(models.User.is_active == 1, models.City.region.in_(ALLOWED_REGIONS))
+            .options(joinedload(models.Property.images))
+            .order_by(models.Property.id.desc())
+            .limit(3)
+            .all()
+        )
         matched_props = props
         
-        all_cities = ", ".join([c.name for c in cities[:5]])
-        response = f"I can help you find properties in {all_cities} and more. Try asking: 'Do you have houses in Accra?' or 'What is the cheapest property?'"
+        response = "Rentmaaland Bolga covers Upper East & North East Regions (Bolgatanga, Navrongo, Bawku, Walewale, Nalerigu, Gambaga & more). Try asking: 'Properties in Bolgatanga' or 'Rentals in Nalerigu'!"
         
     def serialize_property(p):
         img_url = "https://picsum.photos/400/300"
@@ -932,7 +1001,7 @@ def submit_contact(data: dict, db: Session = Depends(get_db)):
     # Automation: Send notification to Admin (CEO)
     automation_utils.send_email(
         "falibari@yahoo.com",
-        "New Contact Inquiry - Falibari Real Estate",
+        "New Contact Inquiry - Rentmaaland Bolga",
         inquiry_html
     )
 

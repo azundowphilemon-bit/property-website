@@ -21,10 +21,10 @@ export default function Footer() {
               <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
               <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
-            Falibari <span>Estate</span>
+            Rentmaaland <span>Bolga</span>
           </Link>
           <p className={styles.description}>
-            Discover luxury living spaces and secure property investments across Ghana. Managed with trust, backed by secure transaction escrow.
+            Your trusted property partner across the Upper East &amp; North East Regions — Bolgatanga, Navrongo, Bawku, Walewale, Nalerigu &amp; beyond. Managed with transparency and escrow security.
           </p>
         </div>
 
@@ -49,7 +49,7 @@ export default function Footer() {
       </div>
 
       <div className={styles.bottomBar}>
-        <p>© {currentYear} Falibari Real Estate. All rights reserved.</p>
+        <p>© {currentYear} Rentmaaland Bolga — Upper East &amp; North East Real Estate. All rights reserved.</p>
       </div>
     </footer>
   );

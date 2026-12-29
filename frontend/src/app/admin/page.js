@@ -624,7 +624,11 @@ export default function AdminDashboard() {
               <h3 style={{ marginBottom: '12px', fontSize: '1.1rem' }}>Add New Agent</h3>
               <form onSubmit={handleCreateAgent} style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                 <input type="text" placeholder="Name" value={newAgentName} onChange={e => setNewAgentName(e.target.value)} style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--glass-border)', background: 'rgba(0,0,0,0.2)', color: 'white', flex: 1 }} required />
-                <input type="text" placeholder="Region (e.g. Accra)" value={newAgentRegion} onChange={e => setNewAgentRegion(e.target.value)} style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--glass-border)', background: 'rgba(0,0,0,0.2)', color: 'white', flex: 1 }} required />
+                <select value={newAgentRegion} onChange={e => setNewAgentRegion(e.target.value)} style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--glass-border)', background: 'var(--bg-secondary)', color: 'white', flex: 1 }} required>
+                  <option value="" disabled>Select Region (Upper East / North East)</option>
+                  <option value="Upper East">Upper East</option>
+                  <option value="North East">North East</option>
+                </select>
                 <input type="text" placeholder="Phone Number" value={newAgentPhone} onChange={e => setNewAgentPhone(e.target.value)} style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--glass-border)', background: 'rgba(0,0,0,0.2)', color: 'white', flex: 1 }} required />
                 <input type="email" placeholder="Email Address" value={newAgentEmail} onChange={e => setNewAgentEmail(e.target.value)} style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--glass-border)', background: 'rgba(0,0,0,0.2)', color: 'white', flex: 1 }} />
                 <button type="submit" className={styles.btnAction} style={{ background: '#3b82f6', color: 'white' }}>Add Agent</button>

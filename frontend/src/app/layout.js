@@ -1,10 +1,12 @@
 import "./globals.css";
 import Chatbot from "@/components/Chatbot";
 import Footer from "@/components/Footer";
+import AccessibilityToolbar from "@/components/AccessibilityToolbar";
 
 export const metadata = {
-  title: "Falibari Real Estate | Premium Properties",
-  description: "Find your dream home with Falibari Real Estate Management.",
+  title: "Rentmaaland Bolga | Upper East & North East Properties",
+  description:
+    "Rentmaaland Bolga — trusted homes, rentals, commercial spaces, and land across the Upper East and North East Regions of Ghana.",
 };
 
 export default function RootLayout({ children }) {
@@ -20,10 +22,14 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <div id="main-content" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           {children}
         </div>
         <Footer />
+        <AccessibilityToolbar />
         <Chatbot />
       </body>
     </html>

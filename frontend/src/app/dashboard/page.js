@@ -506,7 +506,7 @@ export default function Dashboard() {
             <button className={styles.modeCard} onClick={() => setMode('buy')}>
               <div className={styles.modeIcon}>🏠</div>
               <h2>Buy / Rent Property</h2>
-              <p>Browse properties across all regions in Ghana. Filter by location, type, and price.</p>
+              <p>Browse verified properties across the Upper East &amp; North East Regions. Filter by town, type, and budget.</p>
               <span className={styles.modeBtn}>Start Browsing →</span>
             </button>
             <button className={styles.modeCard} onClick={() => setMode('sell')}>
@@ -541,9 +541,9 @@ export default function Dashboard() {
             {/* Filters */}
             <div className={`${styles.filterBar} glass`}>
               <div className={styles.filterGroup}>
-                <label>Region / City</label>
+                <label>Town / Region</label>
                 <select className={styles.select} value={filters.city_id} onChange={e => setFilters({ ...filters, city_id: e.target.value })}>
-                  <option value="">All Regions</option>
+                  <option value="">All Upper East &amp; North East</option>
                   {cities.map(c => <option key={c.id} value={c.id}>{c.name} — {c.region}</option>)}
                 </select>
               </div>
@@ -622,7 +622,7 @@ export default function Dashboard() {
 
                 <div className={styles.formGroup}>
                   <label>Property Title *</label>
-                  <input className={styles.input} type="text" placeholder="e.g. 3-Bedroom House in East Legon" value={newProperty.title} onChange={e => setNewProperty({ ...newProperty, title: e.target.value })} required />
+                  <input className={styles.input} type="text" placeholder="e.g. 3-Bedroom House in Bolgatanga" value={newProperty.title} onChange={e => setNewProperty({ ...newProperty, title: e.target.value })} required />
                 </div>
 
                 <div className={styles.formGroup}>
@@ -636,16 +636,16 @@ export default function Dashboard() {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>City / Location *</label>
+                  <label>Town / Region (Upper East &amp; North East Only) *</label>
                   <select className={styles.select} value={newProperty.city_id} onChange={e => setNewProperty({ ...newProperty, city_id: e.target.value })} required>
-                    <option value="" disabled>Select a city</option>
+                    <option value="" disabled>Select a town in Upper East or North East</option>
                     {sellCities.map(c => <option key={c.id} value={c.id}>{c.name} — {c.region}</option>)}
                   </select>
                 </div>
 
                 <div className={styles.formGroup}>
                   <label>Area / Neighborhood *</label>
-                  <input className={styles.input} type="text" placeholder="e.g. East Legon" value={newProperty.area} onChange={e => setNewProperty({ ...newProperty, area: e.target.value })} required />
+                  <input className={styles.input} type="text" placeholder="e.g. SSNIT Estates, Zaare, Bukere" value={newProperty.area} onChange={e => setNewProperty({ ...newProperty, area: e.target.value })} required />
                 </div>
 
                 <div className={styles.formGroup}>
@@ -766,7 +766,7 @@ export default function Dashboard() {
                             <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                               Transfer the required amount to our corporate escrow account.<br/><br/>
                               <strong>Bank:</strong> Ghana Commercial Bank (GCB)<br/>
-                              <strong>Account Name:</strong> Falibaripro Escrow<br/>
+                              <strong>Account Name:</strong> Rentmaaland Bolga Escrow<br/>
                               <strong>Reference:</strong> INQ-{inq.id}
                             </p>
                             <div style={{ marginTop: '16px' }}>

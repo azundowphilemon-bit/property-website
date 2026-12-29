@@ -54,7 +54,7 @@ export default function Register() {
       <main className={styles.container}>
         <div className={`${styles.authCard} animate-fade-in`} style={{ marginTop: '4rem' }}>
           <h1 className={styles.title}>Create Account</h1>
-          <p className={styles.subtitle}>Join Falibari Estate today</p>
+          <p className={styles.subtitle}>Join Rentmaaland Bolga (Upper East &amp; North East)</p>
 
           {error && <div className={styles.error}>{error}</div>}
           {success && <div className={styles.error} style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#6ee7b7', borderColor: 'rgba(16, 185, 129, 0.2)' }}>{success}</div>}
