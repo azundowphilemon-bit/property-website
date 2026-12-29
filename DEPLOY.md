@@ -17,8 +17,8 @@ This codebase is configured to deploy immediately on **Vercel Free Tier** and sw
    - `SMTP_USER` / `SMTP_PASSWORD` — Gmail + App Password
    - `SHEETS_WEBHOOK_URL` — your Google Apps Script webhook URL
    - `ALLOW_VERCEL_PREVIEWS=true` — allows all `*.vercel.app` URLs through CORS automatically
-   - `FRONTEND_URL` — set to your live Vercel URL once Step B finishes (e.g., `https://falibari-estate.vercel.app`)
-   - `FRONTEND_ORIGIN` — set to your live Vercel URL (comma-separate if you also add a custom domain)
+   - `FRONTEND_URL` — `https://rentmaaland-bolga.vercel.app`
+   - `FRONTEND_ORIGIN` — `https://rentmaaland-bolga.vercel.app` (comma-separate if you also add a custom Hostinger domain)
 4. Verify it is live by visiting `https://<your-backend>.onrender.com/health` — it should return `{"status":"ok"}`.
 
 ### Step B — Deploy the Next.js Frontend on Vercel Free Tier
