@@ -299,10 +299,10 @@ export default function Home() {
             </div>
           </div>
           <div className={`${styles.highlightCard} glass`}>
-            <div className={styles.highlightIcon} aria-hidden="true">♿</div>
+            <div className={styles.highlightIcon} aria-hidden="true">🤝</div>
             <div>
-              <h3>Built for Easy Access</h3>
-              <p>Use the Accessibility button at the bottom-left for larger text or high contrast, or <Link href="/contact" className={styles.inlineLink}>contact our Bolga desk</Link>.</p>
+              <h3>Direct Bolga Support</h3>
+              <p>Guided on-site viewings, instant AI property search, and dedicated help from <Link href="/contact" className={styles.inlineLink}>our Bolgatanga desk</Link>.</p>
             </div>
           </div>
         </div>

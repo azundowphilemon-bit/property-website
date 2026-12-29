@@ -1,7 +1,6 @@
 import "./globals.css";
 import Chatbot from "@/components/Chatbot";
 import Footer from "@/components/Footer";
-import AccessibilityToolbar from "@/components/AccessibilityToolbar";
 
 export const metadata = {
   title: "Rentmaaland Bolga | Upper East & North East Properties",
@@ -29,7 +28,6 @@ export default function RootLayout({ children }) {
           {children}
         </div>
         <Footer />
-        <AccessibilityToolbar />
         <Chatbot />
       </body>
     </html>

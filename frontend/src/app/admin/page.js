@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
+import AccessibilityToolbar from '@/components/AccessibilityToolbar';
 import styles from './admin.module.css';
 import { API_URL as API } from '@/lib/api';
 
@@ -673,6 +674,7 @@ export default function AdminDashboard() {
         )}
 
       </main>
+      <AccessibilityToolbar />
     </>
   );
 }
